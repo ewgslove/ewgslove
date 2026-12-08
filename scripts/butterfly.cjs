@@ -245,12 +245,20 @@ function axisLabels(days) {
       monthStarts.push(index);
     }
   }
-  const labels = monthStarts.map((start, index) => {
+  const months = monthStarts.map((start, index) => {
     const first = days[start];
     const last = days[(monthStarts[index + 1] ?? days.length) - 1];
-    const x = (first.x + last.x) / 2;
-    const month = MONTHS[Number(first.date.slice(5, 7)) - 1];
-    return `<text x="${x}" y="${GRID_Y - 15}" text-anchor="middle">${month}</text>`;
+    return {
+      name: MONTHS[Number(first.date.slice(5, 7)) - 1],
+      center: (first.x + last.x) / 2,
+    };
+  });
+  const monthSpacing = months.length > 1
+    ? (months.at(-1).center - months[0].center) / (months.length - 1)
+    : 0;
+  const labels = months.map(({ name }, index) => {
+    const x = months[0].center + index * monthSpacing;
+    return `<text x="${format(x)}" y="${GRID_Y - 15}" text-anchor="middle">${name}</text>`;
   });
   for (const [weekday, label] of [[1, 'Mon'], [3, 'Wed'], [5, 'Fri']]) {
     labels.push(`<text x="12" y="${GRID_Y + weekday * STEP + 3.2}">${label}</text>`);
