@@ -239,15 +239,19 @@ function wingAnimation(flight) {
 }
 
 function axisLabels(days) {
-  const starts = days.filter(({ date }, index) => index === 0 || date.slice(0, 7) !== days[index - 1].date.slice(0, 7));
-  const labels = [];
-  let next = Infinity;
-  for (const { date, x } of starts.reverse()) {
-    if (next - x < 30) continue;
-    const month = MONTHS[Number(date.slice(5, 7)) - 1];
-    labels.unshift(`<text x="${x - CELL / 2}" y="${GRID_Y - 15}">${month}</text>`);
-    next = x;
+  const monthStarts = [];
+  for (let index = 0; index < days.length; index += 1) {
+    if (index === 0 || days[index].date.slice(0, 7) !== days[index - 1].date.slice(0, 7)) {
+      monthStarts.push(index);
+    }
   }
+  const labels = monthStarts.map((start, index) => {
+    const first = days[start];
+    const last = days[(monthStarts[index + 1] ?? days.length) - 1];
+    const x = (first.x + last.x) / 2;
+    const month = MONTHS[Number(first.date.slice(5, 7)) - 1];
+    return `<text x="${x}" y="${GRID_Y - 15}" text-anchor="middle">${month}</text>`;
+  });
   for (const [weekday, label] of [[1, 'Mon'], [3, 'Wed'], [5, 'Fri']]) {
     labels.push(`<text x="12" y="${GRID_Y + weekday * STEP + 3.2}">${label}</text>`);
   }
