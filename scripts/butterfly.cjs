@@ -426,7 +426,7 @@ function renderScene(days, portraitSvg) {
 }
 
 async function main() {
-  const username = process.argv[2] ?? 'ewgsbest';
+  const username = process.argv[2] ?? 'ewgslove';
   const snapshot = process.argv[3];
   if (!/^[a-z\d](?:[a-z\d-]{0,37}[a-z\d])?$/i.test(username)) {
     throw new Error('Provide a GitHub username');
